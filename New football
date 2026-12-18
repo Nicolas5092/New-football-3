@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>New Football 2027</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+  html, body { width: 100%; height: 100%; background: #040b1a; color: #fff; overflow: hidden; }
+  .screen { position: fixed; inset: 0; display: none; flex-direction: column; background: radial-gradient(circle at 50% 20%, #0d2b6b 0%, #050d21 75%, #020611 100%); }
+  .screen.active { display: flex; }
+
+  /* TELA INICIAL */
+  #screen-start { justify-content: space-between; align-items: center; padding: 14px 20px; background: radial-gradient(circle at 50% 35%, #1654c7 0%, #071b4a 60%, #03091a 100%); }
+  .start-top { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+  .nf-badge { width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle, #1864ff, #072266); border: 2px solid #7ab8ff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 0 18px rgba(0,150,255,0.8); text-align: center; line-height: 1; }
+  .nf-badge span:nth-child(1) { font-size: 9px; font-weight: 700; color: #bfe0ff; }
+  .nf-badge span:nth-child(2) { font-size: 18px; font-weight: 900; }
+  .nf-badge span:nth-child(3) { font-size: 8px; font-weight: 700; }
+  .cover-trio { display: flex; gap: 14px; align-items: flex-end; justify-content: center; flex: 1; width: 100%; max-width: 780px; }
+  .cover-player { flex: 1; max-width: 210px; height: 85%; max-height: 220px; background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(7,35,105,0.85)); border: 1.5px solid rgba(130,195,255,0.45); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.6); position: relative; overflow: hidden; }
+  .cover-player svg { width: 100%; height: 78%; }
+  .cover-name { font-size: 13px; font-weight: 900; font-style: italic; letter-spacing: 0.5px; text-shadow: 0 2px 6px #000; background: rgba(0,40,120,0.8); width: 100%; text-align: center; padding: 3px 0; border-radius: 6px; }
+  .start-bottom { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .game-logo-title { font-size: clamp(26px, 5vw, 44px); font-weight: 900; font-style: italic; letter-spacing: 2px; text-shadow: 0 4px 0 #072975, 0 0 24px #3898ff; }
+  .btn-play { background: linear-gradient(180deg, #28e070, #0d9e44); color: #fff; border: 2px solid #9effc3; padding: 10px 48px; border-radius: 999px; font-size: 18px; font-weight: 900; letter-spacing: 1.5px; cursor: pointer; box-shadow: 0 0 22px rgba(40,224,112,0.7); transition: transform 0.1s; }
+  .btn-play:active { transform: scale(0.95); }
+
+  /* TOPBAR GLOBAL */
+  .topbar { height: 44px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; background: rgba(3,10,26,0.92); border-bottom: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; }
+  .currency-group { display: flex; align-items: center; gap: 16px; font-weight: 800; font-size: 13px; }
+  .coin-pill, .gp-pill { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.08); padding: 4px 10px; border-radius: 999px; }
+  .coin-icon { width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff08a, #e5a100); color: #5c3a00; font-size: 10px; font-weight: 900; display: grid; place-items: center; }
+  .gp-icon { width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #90d5ff, #1668d6); color: #fff; font-size: 10px; font-weight: 900; display: grid; place-items: center; }
+  .user-pill { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #9ecbff; }
+  .btn-home { background: #1c7ed6; border: none; color: #fff; width: 32px; height: 32px; border-radius: 8px; font-size: 16px; cursor: pointer; display: grid; place-items: center; }
+
+  /* LOBBY */
+  .lobby-tabs { display: flex; justify-content: center; gap: 6px; padding: 8px 14px 4px; }
+  .tab-btn { background: rgba(255,255,255,0.08); border: none; color: #b8c7e0; padding: 6px 22px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .tab-btn.active { background: #e9ecef; color: #0b162c; }
+  .lobby-body { flex: 1; padding: 8px 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .banner-card { width: 100%; max-width: 820px; height: 100%; max-height: 195px; border-radius: 16px; background: linear-gradient(115deg, #0b2254 0%, #10429c 55%, #07193d 100%); border: 1.5px solid rgba(110,185,255,0.4); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 10px 28px rgba(0,0,0,0.5); }
+  .banner-info h2 { font-size: 20px; color: #5ce1e6; margin-bottom: 4px; }
+  .banner-info p { font-size: 12px; color: #d0e2ff; max-width: 340px; }
+  .banner-cards-preview { display: flex; gap: 8px; }
+  .mini-card { width: 64px; height: 92px; border-radius: 8px; background: linear-gradient(160deg, #1b6ef3, #09235c); border: 1.5px solid #74c0fc; padding: 4px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 800; }
+  .lobby-dock { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 8px 16px 12px; max-width: 860px; width: 100%; margin: 0 auto; }
+  .dock-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+  .dock-icon { width: 100%; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; font-weight: 900; box-shadow: 0 6px 14px rgba(0,0,0,0.45); transition: transform 0.1s; }
+  .dock-item:active .dock-icon { transform: scale(0.94); }
+  .dock-label { font-size: 11px; font-weight: 700; color: #e2ecff; }
+
+  /* UTILITÁRIOS DE CONTEÚDO E BOTÕES */
+  .content-area { flex: 1; padding: 10px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .h-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; align-items: stretch; flex: 1; }
+  .mode-card-tall { min-width: 175px; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; border: 1.5px solid rgba(255,255,255,0.2); box-shadow: 0 8px 20px rgba(0,0,0,0.45); }
+  .mode-grid-2 { display: grid; grid-template-columns: repeat(3, 165px); grid-template-rows: repeat(2, 1fr); gap: 10px; }
+  .mode-card-sm { border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; border: 1px solid rgba(255,255,255,0.2); }
+  .bottom-bar { height: 46px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; background: rgba(3,10,26,0.9); border-top: 1px solid rgba(255,255,255,0.08); flex-shrink: 0; }
+  .btn-back { background: linear-gradient(90deg, #0ea5e9, #2563eb); color: #fff; border: none; padding: 7px 22px; border-radius: 8px; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .btn-action { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 7px 18px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+  /* CARTAS REALISTAS ESTILO BRASILEIRÃO */
+  .cards-row { display: flex; gap: 14px; overflow-x: auto; padding: 6px 4px; align-items: center; }
+  .pro-card { width: 148px; min-width: 148px; height: 215px; background: #0a2463; border: 2px solid #90b4f8; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: 0 10px 22px rgba(0,0,0,0.6); }
+  .pro-ovr-box { width: 42px; background: #fff; color: #0a2463; border-radius: 6px; text-align: center; padding: 2px 0; line-height: 1.05; z-index: 2; }
+  .pro-ovr-box strong { display: block; font-size: 18px; font-weight: 900; }
+  .pro-ovr-box span { font-size: 9px; font-weight: 800; }
+  .pro-photo { position: absolute; inset: 34px 8px 34px 8px; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 25%, #2b59c3, #07163b); }
+  .pro-name { text-align: center; font-size: 13px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; z-index: 2; }
+  .btn-sign { background: #f59e0b; color: #1e1b00; border: none; border-radius: 6px; padding: 4px; font-size: 11px; font-weight: 900; cursor: pointer; z-index: 2; }
+
+  /* PLANO DE JOGO 4-3-3 */
+  .pitch-layout { flex: 1; display: grid; grid-template-columns: 95px 1fr 135px; gap: 8px; padding: 8px; overflow: hidden; }
+  .pitch-left, .pitch-right { display: flex; flex-direction: column; justify-content: space-between; align-items: center; background: rgba(5,15,38,0.85); border-radius: 12px; padding: 8px 6px; border: 1px solid rgba(255,255,255,0.1); }
+  .tactic-field { position: relative; background: repeating-linear-gradient(90deg, #135e28 0px, #135e28 38px, #176e30 38px, #176e30 76px); border: 2px solid rgba(255,255,255,0.55); border-radius: 12px; overflow: hidden; }
+  .slot-card { position: absolute; transform: translate(-50%, -50%); width: 54px; height: 66px; background: linear-gradient(160deg, #0f3485, #061742); border: 1.5px solid #ffd43b; border-radius: 7px; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; font-size: 8px; font-weight: 800; box-shadow: 0 4px 10px rgba(0,0,0,0.65); }
+  .slot-top { width: 100%; display: flex; justify-content: space-between; padding: 0 2px; color: #ffd43b; font-size: 8px; }
+  .slot-name { background: rgba(0,0,0,0.75); width: 100%; text-align: center; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 1px 2px; }
+
+  /* TELA DE PARTIDA + PLACAR GLOBO + CONTROLES */
+  #screen-match { background: #0b3b18; }
+  #game-canvas { width: 100%; height: 100%; display: block; }
+  .globo-scoreboard { position: fixed; top: 10px; left: 14px; display: flex; align-items: center; background: rgba(15,23,42,0.92); border-radius: 6px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.2); z-index: 20; font-weight: 900; font-size: 13px; }
+  .gb-time { background: #f8fafc; color: #0f172a; padding: 4px 8px; font-size: 12px; }
+  .gb-team { display: flex; align-items: center; gap: 5px; padding: 4px 8px; }
+  .gb-bar { width: 4px; height: 16px; border-radius: 2px; }
+  .gb-score { background: #020617; color: #38bdf8; padding: 4px 10px; font-size: 15px; }
+  .btn-exit-match { position: fixed; top: 10px; right: 14px; background: rgba(15,23,42,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.25); padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; z-index: 20; cursor: pointer; }
+
+  /* ANALÓGICO E BOTÕES VIRTUAIS */
+  .joystick-zone { position: fixed; bottom: 20px; left: 24px; width: 112px; height: 112px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.3); z-index: 20; touch-action: none; }
+  .joystick-knob { position: absolute; top: 34px; left: 34px; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle, #ffffff, #94a3b8); box-shadow: 0 4px 10px rgba(0,0,0,0.5); pointer-events: none; }
+  .action-pad { position: fixed; bottom: 18px; right: 22px; width: 175px; height: 125px; z-index: 20; }
+  .v-btn { position: absolute; border-radius: 50%; border: 2.5px solid rgba(255,255,255,0.75); color: #fff; font-weight: 900; font-size: 11px; display: grid; place-items: center; box-shadow: 0 6px 16px rgba(0,0,0,0.55); cursor: pointer; touch-action: none; }
+  .v-btn:active { transform: scale(0.92); }
+  #btn-pass { width: 56px; height: 56px; bottom: 4px; left: 10px; background: radial-gradient(circle, #3b82f6, #1d4ed8); }
+  #btn-sprint { width: 52px; height: 52px; top: 4px; left: 54px; background: radial-gradient(circle, #f59e0b, #b45309); }
+  #btn-shoot { width: 64px; height: 64px; bottom: 12px; right: 4px; background: radial-gradient(circle, #ef4444, #b91c1c); }
+  #btn-shoot.def-mode { background: radial-gradient(circle, #f59e0b, #b45309); }
+</style>
+</head>
+<body><script>
+  const state = {
+    coins: 850,
+    gp: 968400,
+    user: 'Treinador • Visitante',
+    fps: 60,
+    ownedKits: { blue: false, white: false },
+    activeKit: 'vasco',
+    dailyClaimed: false,
+    squad: [
+      { id: 1, name: 'Léo Jardim', pos: 'GO', ovr: 86, x: 8, y: 50, hair: '#2c1e16', skin: '#e0ac85', boot: '#00e5ff' },
+      { id: 2, name: 'Cuiabano', pos: 'LE', ovr: 84, x: 24, y: 18, hair: '#1c1410', skin: '#8d5524', boot: '#ffea00' },
+      { id: 3, name: 'Robert Renan', pos: 'ZC', ovr: 85, x: 22, y: 38, hair: '#18181b', skin: '#c6865c', boot: '#ffffff' },
+      { id: 4, name: 'Alan Saldivia', pos: 'ZC', ovr: 84, x: 22, y: 62, hair: '#241811', skin: '#d99b72', boot: '#ff3d00' },
+      { id: 5, name: 'Paulo Henrique', pos: 'LD', ovr: 83, x: 24, y: 82, hair: '#1a120b', skin: '#6b4226', boot: '#76ff03' },
+      { id: 6, name: 'Santiago Sosa', pos: 'VOL', ovr: 86, x: 42, y: 50, hair: '#2a1d15', skin: '#dfa57e', boot: '#00b0ff' },
+      { id: 7, name: 'Thiago Mendes', pos: 'MLG', ovr: 85, x: 54, y: 30, hair: '#141414', skin: '#8d5524', boot: '#ff1744' },
+      { id: 8, name: 'Alan Lescano', pos: 'MLG', ovr: 85, x: 54, y: 70, hair: '#3b281c', skin: '#e5b08a', boot: '#ffd600' },
+      { id: 9, name: 'Nuno Moreira', pos: 'PTE', ovr: 101, x: 76, y: 20, hair: '#241811', skin: '#e5b08a', boot: '#ff4081' },
+      { id: 10, name: 'Andrés Gómez', pos: 'PTD', ovr: 86, x: 76, y: 80, hair: '#111111', skin: '#6b4226', boot: '#00e676' },
+      { id: 11, name: 'Carlos Vinícius', pos: 'CA', ovr: 87, x: 84, y: 50, hair: '#18181b', skin: '#7c4d2b', boot: '#ff9100' }
+    ],
+    reserves: [],
+    boxPlayers: [
+      { id: 101, name: 'NEYMAR', pos: 'MAT', ovr: 105, club: 'Santos', jersey: '#ffffff', hair: '#1a1a1a', skin: '#c6865c', boot: '#ffd600', cost: 200 },
+      { id: 102, name: 'YURI ALBERTO', pos: 'CA', ovr: 102, club: 'Corinthians', jersey: '#ff6d00', hair: '#2c1d13', skin: '#dfa57e', boot: '#ff4081', cost: 150 },
+      { id: 103, name: 'NUNO MOREIRA', pos: 'PTE', ovr: 101, club: 'Vasco', jersey: '#3e2723', hair: '#241811', skin: '#e5b08a', boot: '#ff1744', cost: 150 },
+      { id: 104, name: 'KAIO JORGE', pos: 'CA', ovr: 100, club: 'Cruzeiro', jersey: '#0d47a1', hair: '#1e1510', skin: '#d99b72', boot: '#00e5ff', cost: 150 }
+    ],
+    missions: [
+      { id: 'm1', title: 'Marcar 1 gol em qualquer partida', reward: 150, done: false, claimed: false },
+      { id: 'm2', title: 'Contratar um craque na Box Brasileirão Série A', reward: 200, done: false, claimed: false },
+      { id: 'm3', title: 'Vincular sua Conta do Google em Extras', reward: 250, done: false, claimed: false }
+    ]
+  };
+
+  function syncUI() {
+    document.getElementById('ui-coins').textContent = state.coins;
+    document.getElementById('ui-gp').textContent = state.gp.toLocaleString('pt-BR');
+    document.getElementById('ui-user-badge').textContent = state.user;
+    document.querySelectorAll('.sync-coins').forEach(el => el.textContent = state.coins);
+    document.querySelectorAll('.sync-gp').forEach(el => el.textContent = state.gp.toLocaleString('pt-BR'));
+    const total = state.squad.length + state.reserves.length;
+    const cnt = document.getElementById('ui-player-count');
+    if (cnt) cnt.textContent = `Capacidade: ${total}/500`;
+  }
+
+  function goScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'screen-box-br') renderBoxBR();
+    if (id === 'screen-missions') renderMissions();
+    syncUI();
+  }
+
+  function avatarSVG(p, kitColor) {
+    return `<svg viewBox="0 0 100 100" style="width:90%;height:90%;">
+      <circle cx="50" cy="34" r="18" fill="${p.skin}"/>
+      <path d="M32 30 Q50 10 68 30" fill="${p.hair}"/>
+      <rect x="24" y="54" width="52" height="44" rx="12" fill="${kitColor || '#0d47a1'}"/>
+      <text x="50" y="80" fill="#fff" font-size="11" font-weight="900" text-anchor="middle">${p.pos}</text>
+    </svg>`;
+  }
+
+  function renderBoxBR() {
+    const row = document.getElementById('box-br-row');
+    row.innerHTML = '';
+    state.boxPlayers.forEach(p => {
+      const owned = [...state.squad, ...state.reserves].some(x => x.id === p.id);
+      row.innerHTML += `
+        <div class="pro-card">
+          <div class="pro-ovr-box"><strong>${p.ovr}</strong><span>GER</span></div>
+          <div class="pro-photo">${avatarSVG(p, p.jersey)}</div>
+          <div class="pro-name">${p.name}</div>
+          <button class="btn-sign" onclick="signSpecial(${p.id})">${owned ? 'CONTRATADO' : 'CONTRATAR (' + p.cost + ' C)'}</button>
+        </div>`;
+    });
+  }
+
+  function signSpecial(id) {
+    const p = state.boxPlayers.find(x => x.id === id);
+    if (!p) return;
+    if ([...state.squad, ...state.reserves].some(x => x.id === id)) return alert('Você já possui este craque!');
+    if (state.coins < p.cost) return alert('Moedas insuficientes! Complete missões para ganhar mais.');
+    state.coins -= p.cost;
+    state.reserves.push({ ...p });
+    state.missions.find(m => m.id === 'm2').done = true;
+    alert(`🎉 CONTRATAÇÃO ESPECIAL!\n${p.name} (${p.ovr} GER) entrou para o seu elenco!`);
+    renderBoxBR();
+    syncUI();
+  }
+
+  function openPlayersList() {
+    const row = document.getElementById('owned-players-row');
+    row.innerHTML = '';
+    [...state.squad, ...state.reserves].forEach(p => {
+      row.innerHTML += `
+        <div class="pro-card" style="height:190px;">
+          <div class="pro-ovr-box"><strong>${p.ovr}</strong><span>${p.pos}</span></div>
+          <div class="pro-photo">${avatarSVG(p, p.jersey || '#111827')}</div>
+          <div class="pro-name">${p.name}</div>
+        </div>`;
+    });
+    goScreen('screen-players');
+  }
+
+  function openGamePlan() {
+    const field = document.getElementById('tactic-field');
+    field.innerHTML = '';
+    let sum = 0;
+    state.squad.forEach(p => {
+      sum += p.ovr * 3;
+      field.innerHTML += `
+        <div class="slot-card" style="left:${p.x}%;top:${p.y}%;">
+          <div class="slot-top"><span>${p.pos}</span><span>${p.ovr}</span></div>
+          <div style="font-size:18px;">🧑🏽‍🦱</div>
+          <div class="slot-name">${p.name.split(' ').pop()}</div>
+        </div>`;
+    });
+    document.getElementById('ui-team-strength').textContent = sum;
+    goScreen('screen-gameplan');
+  }
+
+  function autoPickBest() {
+    state.reserves.forEach(star => {
+      const idx = state.squad.findIndex(s => s.pos === star.pos && s.ovr < star.ovr);
+      const targetIdx = idx !== -1 ? idx : state.squad.findIndex(s => s.pos !== 'GO' && s.ovr < star.ovr);
+      if (targetIdx !== -1) {
+        const old = state.squad[targetIdx];
+        state.squad[targetIdx] = { ...star, x: old.x, y: old.y, pos: old.pos };
+      }
+    });
+    openGamePlan();
+    alert('Escalação automática aplicada com seus melhores craques!');
+  }
+
+  function buyOrEquipKit(color) {
+    const btn = document.getElementById(color === 'blue' ? 'btn-kit-blue' : 'btn-kit-white');
+    if (!state.ownedKits[color]) {
+      if (state.coins < 300) return alert('Você precisa de 300 moedas douradas!');
+      state.coins -= 300;
+      state.ownedKits[color] = true;
+      state.activeKit = color;
+      btn.textContent = 'EQUIPADO ✓';
+      alert('Uniforme New Football 2026 comprado e equipado!');
+      syncUI();
+    } else {
+      state.activeKit = color;
+      document.getElementById('btn-kit-blue').textContent = state.ownedKits.blue ? (color === 'blue' ? 'EQUIPADO ✓' : 'EQUIPAR') : 'COMPRAR (300 MOEDAS)';
+      document.getElementById('btn-kit-white').textContent = state.ownedKits.white ? (color === 'white' ? 'EQUIPADO ✓' : 'EQUIPAR') : 'COMPRAR (300 MOEDAS)';
+      alert('Uniforme equipado com sucesso!');
+    }
+  }
+
+  function renderMissions() {
+    const list = document.getElementById('missions-list');
+    list.innerHTML = '';
+    state.missions.forEach(m => {
+      list.innerHTML += `
+        <div style="background:rgba(255,255,255,0.08);padding:12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;">
+          <div><strong>${m.title}</strong><div style="font-size:12px;color:#ffd43b;">Recompensa: +${m.reward} Moedas</div></div>
+          <button class="btn-play" style="padding:6px 14px;font-size:12px;opacity:${m.done && !m.claimed ? 1 : 0.5};" onclick="claimMission('${m.id}')">${m.claimed ? 'RESGATADO' : (m.done ? 'RESGATAR' : 'EM ANDAMENTO')}</button>
+        </div>`;
+    });
+  }
+
+  function claimMission(id) {
+    const m = state.missions.find(x => x.id === id);
+    if (!m || !m.done || m.claimed) return;
+    m.claimed = true;
+    state.coins += m.reward;
+    renderMissions();
+    syncUI();
+  }
+
+  function playDailyPenalty() {
+    if (state.dailyClaimed) return alert('Você já completou o pênalti diário de hoje! Volte amanhã.');
+    state.dailyClaimed = true;
+    state.coins += 100;
+    syncUI();
+    alert('⚽ GOLAÇO NO JOGO DIÁRIO!\nVocê converteu a cobrança e ganhou +100 Moedas Douradas!');
+  }
+
+  function loginGoogle() {
+    const email = prompt('Digite seu e-mail Google para vincular sua conta New Football:', 'treinador.vasco@gmail.com');
+    if (!email) return;
+    state.user = email;
+    document.getElementById('google-status').textContent = `Status: Vinculado (${email}) ✓`;
+    state.missions.find(m => m.id === 'm3').done = true;
+    syncUI();
+    alert('Conta Google vinculada com sucesso! Progresso salvo.');
+  }
+
+  function setFps(val) {
+    state.fps = val;
+    alert(`Taxa de quadros ajustada para ${val} FPS!`);
+  }
+
+  /* MOTOR DA PARTIDA 2D + GOLEIRO QUE PULA + CONTROLES VIRTUAIS */
+  let animId = null, matchTimer = null;
+  const joy = { active: false, dx: 0, dy: 0, sprint: false };
+  const match = { homeScore: 0, awayScore: 0, sec: 0, ball: null, players: [], gkHome: null, gkAway: null };
+
+  function startMatch(modeName) {
+    goScreen('screen-match');
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const W = canvas.width, H = canvas.height;
+
+    match.homeScore = 0; match.awayScore = 0; match.sec = 0;
+    document.getElementById('match-score').textContent = '0 x 0';
+
+    const kitMain = state.activeKit === 'blue' ? '#0d47a1' : (state.activeKit === 'white' ? '#f8fafc' : '#111827');
+    const kitTrim = state.activeKit === 'white' ? '#0d47a1' : '#ffffff';
+
+    match.ball = { x: W / 2, y: H / 2, vx: 0, vy: 0, owner: null };
+    match.gkHome = { x: 46, y: H / 2, vy: 0, diveTimer: 0, diveDir: 0 };
+    match.gkAway = { x: W - 46, y: H / 2, vy: 0, diveTimer: 0, diveDir: 0 };
+
+    match.players = [
+      { team: 'home', name: state.squad[10].name, x: W * 0.44, y: H * 0.5, controlled: true, color: kitMain, trim: kitTrim, boot: '#ffd600' },
+      { team: 'home', name: state.squad[8].name, x: W * 0.36, y: H * 0.25, controlled: false, color: kitMain, trim: kitTrim, boot: '#ff4081' },
+      { team: 'home', name: state.squad[9].name, x: W * 0.36, y: H * 0.75, controlled: false, color: kitMain, trim: kitTrim, boot: '#00e676' },
+      { team: 'home', name: state.squad[5].name, x: W * 0.24, y: H * 0.5, controlled: false, color: kitMain, trim: kitTrim, boot: '#00b0ff' },
+      { team: 'away', name: 'Pedro', x: W * 0.58, y: H * 0.5, controlled: false, color: '#dc2626', trim: '#111827', boot: '#ff9100' },
+      { team: 'away', name: 'Arrascaeta', x: W * 0.65, y: H * 0.3, controlled: false, color: '#dc2626', trim: '#111827', boot: '#ffffff' },
+      { team: 'away', name: 'Léo Ortiz', x: W * 0.78, y: H * 0.5, controlled: false, color: '#dc2626', trim: '#111827', boot: '#38bdf8' }
+    ];
+    match.ball.owner = match.players[0];
+
+    clearInterval(matchTimer);
+    matchTimer = setInterval(() => {
+      match.sec++;
+      const mm = String(Math.floor(match.sec / 60)).padStart(2, '0');
+      const ss = String(match.sec % 60).padStart(2, '0');
+      document.getElementById('match-clock').textContent = `${mm}:${ss}`;
+    }, 1000);
+
+    function resetPositions() {
+      match.ball.x = W / 2; match.ball.y = H / 2; match.ball.vx = 0; match.ball.vy = 0;
+      match.players[0].x = W * 0.44; match.players[0].y = H * 0.5;
+      match.ball.owner = match.players[0];
+    }
+
+    function loop() {
+      const b = match.ball;
+      const ctrl = match.players.find(p => p.controlled);
+      const speed = joy.sprint ? 4.4 : 2.8;
+
+      if (ctrl) {
+        ctrl.x = Math.max(30, Math.min(W - 30, ctrl.x + joy.dx * speed));
+        ctrl.y = Math.max(30, Math.min(H - 30, ctrl.y + joy.dy * speed));
+      }
+
+      // Atualiza posse e botão contextual (CHUTAR vira CORRER quando sem a bola)
+      const shootBtn = document.getElementById('btn-shoot');
+      const homeHasBall = b.owner && b.owner.team === 'home';
+      if (homeHasBall) {
+        shootBtn.textContent = 'CHUTAR';
+        shootBtn.classList.remove('def-mode');
+      } else {
+        shootBtn.textContent = 'CORRER';
+        shootBtn.classList.add('def-mode');
+      }
+
+      // IA dos companheiros e adversários
+      match.players.forEach(p => {
+        if (p.controlled) return;
+        const tx = p.team === 'away' ? b.x : (b.x - 70);
+        const ty = p.team === 'away' ? b.y : (p.y);
+        const dist = Math.hypot(tx - p.x, ty - p.y);
+        if (dist > 12) {
+          p.x += ((tx - p.x) / dist) * (p.team === 'away' ? 1.85 : 1.5);
+          p.y += ((ty - p.y) / dist) * (p.team === 'away' ? 1.85 : 1.5);
+        }
+        if (!b.owner && Math.hypot(b.x - p.x, b.y - p.y) < 18) {
+          b.owner = p;
+          if (p.team === 'home') {
+            match.players.forEach(pl => pl.controlled = false);
+            p.controlled = true;
+          }
+        }
+        // IA adversária chuta se chegar perto da área
+        if (b.owner === p && p.team === 'away' && p.x < W * 0.28) {
+          b.owner = null;
+          b.vx = -8.5;
+          b.vy = (H / 2 - p.y) * 0.04;
+          match.gkHome.diveTimer = 28;
+          match.gkHome.diveDir = b.vy >= 0 ? 1 : -1;
+        }
+      });
+
+      if (!b.owner && ctrl && Math.hypot(b.x - ctrl.x, b.y - ctrl.y) < 20) b.owner = ctrl;
+
+      if (b.owner) {
+        b.x = b.owner.x + (b.owner.team === 'home' ? 12 : -12);
+        b.y = b.owner.y + 4;
+      } else {
+        b.x += b.vx; b.y += b.vy;
+        b.vx *= 0.96; b.vy *= 0.96;
+        if (b.y < 24 || b.y > H - 24) b.vy *= -0.8;
+      }
+
+      // Movimento e salto dos goleiros
+      [match.gkHome, match.gkAway].forEach((gk, i) => {
+        if (gk.diveTimer > 0) {
+          gk.y += gk.diveDir * 3.4;
+          gk.diveTimer--;
+        } else {
+          const targetY = Math.max(H / 2 - 55, Math.min(H / 2 + 55, b.y));
+          gk.y += (targetY - gk.y) * 0.08;
+        }
+        if (!b.owner && Math.hypot(b.x - gk.x, b.y - gk.y) < 22) {
+          b.vx = i === 0 ? 6 : -6;
+          b.vy = (Math.random() - 0.5) * 4;
+        }
+      });
+
+      // Detecção de Gol
+      if (b.x > W - 26 && Math.abs(b.y - H / 2) < 62) {
+        match.homeScore++;
+        document.getElementById('match-score').textContent = `${match.homeScore} x ${match.awayScore}`;
+        state.missions.find(m => m.id === 'm1').done = true;
+        resetPositions();
+      } else if (b.x < 26 && Math.abs(b.y - H / 2) < 62) {
+        match.awayScore++;
+        document.getElementById('match-score').textContent = `${match.homeScore} x ${match.awayScore}`;
+        resetPositions();
+      } else if (b.x < 18 || b.x > W - 18) {
+        b.vx *= -0.7;
+      }
+
+      // Renderização do campo
+      ctx.fillStyle = '#156c2e';
+      ctx.fillRect(0, 0, W, H);
+      for (let x = 24; x < W - 24; x += 70) {
+        ctx.fillStyle = (Math.floor(x / 70) % 2 === 0) ? '#177532' : '#136129';
+        ctx.fillRect(x, 20, 70, H - 40);
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(24, 20, W - 48, H - 40);
+      ctx.beginPath(); ctx.moveTo(W / 2, 20); ctx.lineTo(W / 2, H - 20); ctx.stroke();
+      ctx.beginPath(); ctx.arc(W / 2, H / 2, 56, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeRect(24, H / 2 - 90, 95, 180);
+      ctx.strokeRect(W - 119, H / 2 - 90, 95, 180);
+      // Traves
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(14, H / 2 - 60, 10, 120);
+      ctx.fillRect(W - 24, H / 2 - 60, 10, 120);
+
+      // Desenhar Goleiros (com animação de mergulho quando diveTimer > 0)
+      [match.gkHome, match.gkAway].forEach((gk, idx) => {
+        ctx.save();
+        ctx.translate(gk.x, gk.y);
+        if (gk.diveTimer > 0) ctx.rotate(gk.diveDir * 1.15);
+        ctx.fillStyle = idx === 0 ? '#84cc16' : '#facc15';
+        ctx.fillRect(-8, -10, 16, 20);
+        ctx.fillStyle = '#e0ac85';
+        ctx.beginPath(); ctx.arc(0, -15, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+
+      // Desenhar Jogadores
+      match.players.forEach(p => {
+        if (p.controlled) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(p.x, p.y + 14, 15, 7, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - 8, p.y - 8, 16, 18);
+        ctx.fillStyle = '#dfa57e';
+        ctx.beginPath(); ctx.arc(p.x, p.y - 14, 7, 0, Math.PI * 2); ctx.fill();
+        // Chuteiras
+        ctx.fillStyle = p.boot;
+        ctx.fillRect(p.x - 7, p.y + 10, 5, 4);
+        ctx.fillRect(p.x + 2, p.y + 10, 5, 4);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.name.split(' ').pop(), p.x, p.y - 24);
+      });
+
+      // Bola
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(b.x, b.y, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke();
+
+      animId = requestAnimationFrame(loop);
+    }
+    cancelAnimationFrame(animId);
+    loop();
+  }
+
+  function stopMatch() {
+    cancelAnimationFrame(animId);
+    clearInterval(matchTimer);
+    goScreen('screen-lobby');
+  }
+
+  // Controles do Analógico
+  const jZone = document.getElementById('joystick-zone');
+  const jKnob = document.getElementById('joystick-knob');
+  function updateJoy(clientX, clientY) {
+    const r = jZone.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let dx = clientX - cx, dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    const max = 36;
+    if (dist > max) { dx = (dx / dist) * max; dy = (dy / dist) * max; }
+    jKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+    joy.dx = dx / max; joy.dy = dy / max;
+  }
+  jZone.addEventListener('pointerdown', e => { joy.active = true; updateJoy(e.clientX, e.clientY); });
+  window.addEventListener('pointermove', e => { if (joy.active) updateJoy(e.clientX, e.clientY); });
+  window.addEventListener('pointerup', () => { joy.active = false; joy.dx = 0; joy.dy = 0; jKnob.style.transform = 'translate(0,0)'; });
+
+  // Botões de Ação
+  document.getElementById('btn-pass').addEventListener('pointerdown', () => {
+    const b = match.ball;
+    if (b.owner && b.owner.team === 'home') {
+      const mate = match.players.find(p => p.team === 'home' && !p.controlled);
+      b.owner = null;
+      if (mate) {
+        const ang = Math.atan2(mate.y - b.y, mate.x - b.x);
+        b.vx = Math.cos(ang) * 8; b.vy = Math.sin(ang) * 8;
+        match.players.forEach(p => p.controlled = false);
+        mate.controlled = true;
+      }
+    }
+  });
+
+  const btnSprint = document.getElementById('btn-sprint');
+  btnSprint.addEventListener('pointerdown', () => joy.sprint = true);
+  btnSprint.addEventListener('pointerup', () => joy.sprint = false);
+
+  const btnShoot = document.getElementById('btn-shoot');
+  btnShoot.addEventListener('pointerdown', () => {
+    const b = match.ball;
+    if (b.owner && b.owner.team === 'home') {
+      // Com a bola: CHUTAR e fazer o goleiro adversário pular
+      const targetY = (window.innerHeight / 2) + (joy.dy * 48);
+      const ang = Math.atan2(targetY - b.y, (window.innerWidth - 24) - b.x);
+      b.owner = null;
+      b.vx = Math.cos(ang) * 11.5;
+      b.vy = Math.sin(ang) * 11.5;
+      match.gkAway.diveTimer = 30;
+      match.gkAway.diveDir = targetY >= match.gkAway.y ? 1 : -1;
+    } else {
+      // Sem a bola: vira botão CORRER
+      joy.sprint = true;
+    }
+  });
+  btnShoot.addEventListener('pointerup', () => joy.sprint = false);
+
+  syncUI();
+</script>
+</body>
+</html><!-- TELA INICIAL -->
+<div id="screen-start" class="screen active">
+  <div class="start-top">
+    <div class="nf-badge"><span>New</span><span>NF</span><span>Football</span></div>
+    <div style="font-size:12px;font-weight:800;color:#93c5fd;">TEMPORADA 2027 • EDIÇÃO OFICIAL</div>
+  </div>
+  <div class="cover-trio">
+    <div class="cover-player">
+      <svg viewBox="0 0 120 140"><circle cx="60" cy="40" r="22" fill="#d99b72"/><path d="M38 35 Q60 12 82 35 Q78 20 60 18 Q42 20 38 35" fill="#1e1510"/><rect x="28" y="64" width="64" height="72" rx="14" fill="#0d47a1"/><path d="M28 66 L48 64 L60 76 L72 64 L92 66" fill="none" stroke="#fff" stroke-width="4"/><text x="60" y="106" fill="#fff" font-size="11" font-weight="900" text-anchor="middle">NF</text></svg>
+      <div class="cover-name">KAIO JORGE</div>
+    </div>
+    <div class="cover-player" style="height:95%;max-height:245px;border-color:#ffd43b;">
+      <svg viewBox="0 0 120 140"><circle cx="60" cy="38" r="23" fill="#e5b08a"/><path d="M36 36 C36 14 84 14 84 36 C82 22 38 22 36 36" fill="#241811"/><rect x="26" y="63" width="68" height="75" rx="14" fill="#1565c0"/><path d="M26 65 L48 63 L60 76 L72 63 L94 65" fill="none" stroke="#fff" stroke-width="4"/><circle cx="77" cy="84" r="8" fill="#082567" stroke="#fff" stroke-width="1.5"/><text x="60" y="112" fill="#fff" font-size="11" font-weight="900" text-anchor="middle">New Football</text></svg>
+      <div class="cover-name">NUNO MOREIRA</div>
+    </div>
+    <div class="cover-player">
+      <svg viewBox="0 0 120 140"><circle cx="60" cy="40" r="22" fill="#dfa57e"/><path d="M38 34 Q60 14 82 34" fill="#2c1d13"/><path d="M44 48 Q60 62 76 48" fill="none" stroke="#2c1d13" stroke-width="4"/><rect x="28" y="64" width="64" height="72" rx="14" fill="#0d47a1"/><path d="M28 66 L48 64 L60 76 L72 64 L92 66" fill="none" stroke="#fff" stroke-width="4"/><text x="60" y="106" fill="#fff" font-size="11" font-weight="900" text-anchor="middle">NF</text></svg>
+      <div class="cover-name">YURI ALBERTO</div>
+    </div>
+  </div>
+  <div class="start-bottom">
+    <div class="game-logo-title">NEW FOOTBALL</div>
+    <button class="btn-play" onclick="goScreen('screen-lobby')">PLAY</button>
+  </div>
+</div>
+
+<!-- LOBBY PRINCIPAL -->
+<div id="screen-lobby" class="screen">
+  <div class="topbar">
+    <div class="currency-group">
+      <div class="coin-pill"><div class="coin-icon">C</div><span id="ui-coins">850</span></div>
+      <div class="gp-pill"><div class="gp-icon">G</div><span id="ui-gp">968.400</span></div>
+    </div>
+    <div class="user-pill" id="ui-user-badge">Treinador • Visitante</div>
+  </div>
+  <div class="lobby-tabs">
+    <button class="tab-btn active" onclick="goScreen('screen-lobby')">Início</button>
+    <button class="tab-btn" onclick="goScreen('screen-contracts')">Loja</button>
+    <button class="tab-btn" onclick="startMatch('Treino Livre')">Academia</button>
+    <button class="tab-btn" onclick="goScreen('screen-extras')">Extras</button>
+  </div>
+  <div class="lobby-body">
+    <div class="banner-card">
+      <div class="banner-info">
+        <h2>Brasileirão Série A • Destaques</h2>
+        <p>Contrate Neymar (105), Yuri Alberto (102), Nuno Moreira (101) e Kaio Jorge (100) em Contratos!</p>
+      </div>
+      <div class="banner-cards-preview">
+        <div class="mini-card"><span>105</span><span>NEY</span></div>
+        <div class="mini-card"><span>102</span><span>YURI</span></div>
+        <div class="mini-card"><span>101</span><span>NUNO</span></div>
+        <div class="mini-card"><span>100</span><span>KAIO</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="lobby-dock">
+    <div class="dock-item" onclick="goScreen('screen-match-select')"><div class="dock-icon" style="background:linear-gradient(135deg,#06b6d4,#0284c7);">⚽</div><span class="dock-label">Partida</span></div>
+    <div class="dock-item" onclick="goScreen('screen-myteam')"><div class="dock-icon" style="background:linear-gradient(135deg,#f43f5e,#be123c);">🛡️</div><span class="dock-label">Meu time</span></div>
+    <div class="dock-item" onclick="goScreen('screen-contracts')"><div class="dock-icon" style="background:linear-gradient(135deg,#c026d3,#7e22ce);">✍️</div><span class="dock-label">Contratos</span></div>
+    <div class="dock-item" onclick="goScreen('screen-missions')"><div class="dock-icon" style="background:linear-gradient(135deg,#84cc16,#4d7c0f);">🏅</div><span class="dock-label">Missões</span></div>
+    <div class="dock-item" onclick="playDailyPenalty()"><div class="dock-icon" style="background:linear-gradient(135deg,#eab308,#a16207);">🎯</div><span class="dock-label">Jogo diário</span></div>
+    <div class="dock-item" onclick="alert('Comunidade New Football 2027 online!')"><div class="dock-icon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);">💬</div><span class="dock-label">Comunidade</span></div>
+  </div>
+</div>
+
+<!-- SELEÇÃO DE PARTIDA (ROLAGEM HORIZONTAL) -->
+<div id="screen-match-select" class="screen">
+  <div class="topbar">
+    <div class="currency-group">
+      <div class="coin-pill"><div class="coin-icon">C</div><span class="sync-coins">850</span></div>
+      <div class="gp-pill"><div class="gp-icon">G</div><span class="sync-gp">968.400</span></div>
+    </div>
+    <button class="btn-home" onclick="goScreen('screen-lobby')">🏠</button>
+  </div>
+  <div class="content-area" style="overflow-y:hidden;">
+    <div class="h-scroll">
+      <div class="mode-card-tall" style="background:linear-gradient(160deg,#7c3aed,#1e1b4b);" onclick="startMatch('Torneio')"><h3>Torneio</h3><p style="font-size:11px;color:#cbd5e1;">Participe de eventos de torneio.</p></div>
+      <div class="mode-card-tall" style="background:linear-gradient(160deg,#dc2626,#450a0a);" onclick="goScreen('screen-events')"><h3>Eventos</h3><p style="font-size:11px;color:#cbd5e1;">Contra a IA ou PvP com prêmios.</p></div>
+      <div class="mode-card-tall" style="background:linear-gradient(160deg,#2563eb,#0f172a);" onclick="startMatch('Liga New Football')"><h3>Liga New Football</h3><p style="font-size:11px;color:#cbd5e1;">Suba de Divisão!</p></div>
+      <div class="mode-card-tall" style="background:linear-gradient(160deg,#0891b2,#164e63);" onclick="startMatch('Primeiro Campo')"><h3>Primeiro Campo</h3><p style="font-size:11px;color:#cbd5e1;">Vença partidas e contrate jogadores.</p></div>
+      <div class="mode-grid-2">
+        <div class="mode-card-sm" style="background:#1e3a8a;" onclick="startMatch('Minha Liga')"><strong>Minha Liga</strong></div>
+        <div class="mode-card-sm" style="background:#b91c1c;" onclick="startMatch('Partida com amigo')"><strong>Partida com amigo</strong></div>
+        <div class="mode-card-sm" style="background:#334155;" onclick="startMatch('Amistoso')"><strong>Amistoso</strong></div>
+        <div class="mode-card-sm" style="background:#0f766e;" onclick="startMatch('Torneio Personalizado')"><strong>Torneio Personalizado</strong></div>
+        <div class="mode-card-sm" style="background:#1d4ed8;grid-column:span 2;" onclick="startMatch('Partida rápida')"><strong>Partida rápida • Clássico</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="btn-back" onclick="goScreen('screen-lobby')">‹ Voltar</button>
+    <button class="btn-action" onclick="alert('Arraste os modos para o lado e toque em qualquer card para jogar!')">Guia do modo</button>
+  </div>
+</div>
+
+<!-- SUB-TELA EVENTOS -->
+<div id="screen-events" class="screen">
+  <div class="topbar"><strong>Eventos Especiais</strong><button class="btn-home" onclick="goScreen('screen-lobby')">🏠</button></div>
+  <div class="content-area" style="flex-direction:row;align-items:center;justify-content:center;gap:18px;">
+    <div class="mode-card-tall" style="height:220px;width:230px;background:linear-gradient(160deg,#dc2626,#1e293b);" onclick="startMatch('Evento - Contra a IA')"><h3>Evento - Contra a IA</h3><p style="font-size:12px;">Enfrente a máquina e ganhe moedas.</p></div>
+    <div class="mode-card-tall" style="height:220px;width:230px;background:linear-gradient(160deg,#1d4ed8,#7f1d1d);" onclick="startMatch('Evento - PvP')"><h3>Evento - PvP</h3><p style="font-size:12px;">Desafio competitivo de alto nível.</p></div>
+  </div>
+  <div class="bottom-bar"><button class="btn-back" onclick="goScreen('screen-match-select')">‹ Voltar</button></div>
+</div>
+
+<!-- HUB MEU TIME -->
+<div id="screen-myteam" class="screen">
+  <div class="topbar">
+    <div class="currency-group">
+      <div class="coin-pill"><div class="coin-icon">C</div><span class="sync-coins">850</span></div>
+      <div class="gp-pill"><div class="gp-icon">G</div><span class="sync-gp">968.400</span></div>
+    </div>
+    <button class="btn-home" onclick="goScreen('screen-lobby')">🏠</button>
+  </div>
+  <div class="content-area" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+    <div class="mode-card-tall" style="min-width:auto;background:linear-gradient(160deg,#1e3a8a,#0f172a);" onclick="openGamePlan()"><h3>Plano de jogo</h3><p style="font-size:11px;">Edite sua escalação 4-3-3.</p></div>
+    <div class="mode-card-tall" style="min-width:auto;background:linear-gradient(160deg,#ca8a04,#1e293b);" onclick="openPlayersList()"><h3>Jogadores</h3><p style="font-size:11px;" id="ui-player-count">Capacidade: 11/500</p></div>
+    <div style="display:grid;grid-template-rows:1fr 1fr;gap:10px;">
+      <div class="mode-card-sm" style="background:#991b1b;" onclick="goScreen('screen-kits')"><strong>Uniformes</strong><span style="font-size:11px;">Equipar kit titular/reserva</span></div>
+      <div class="mode-card-sm" style="background:#1e293b;" onclick="alert('Técnico atual: Pedro Emanuel (Posse de Bola)')"><strong>Técnicos</strong><span style="font-size:11px;">Pedro Emanuel</span></div>
+    </div>
+  </div>
+  <div class="bottom-bar"><button class="btn-back" onclick="goScreen('screen-lobby')">‹ Voltar</button></div>
+</div>
+
+<!-- PLANO DE JOGO 4-3-3 -->
+<div id="screen-gameplan" class="screen">
+  <div class="pitch-layout">
+    <div class="pitch-left">
+      <div style="text-align:center;font-size:10px;font-weight:800;"><div style="width:42px;height:42px;border-radius:50%;background:#1e3a8a;margin:0 auto 4px;display:grid;place-items:center;border:1.5px solid #ffd43b;">👔</div>Pedro Emanuel</div>
+      <div style="font-size:11px;font-weight:900;background:#111827;padding:4px 8px;border-radius:8px;border:1px solid #fff;">✠ VASCO</div>
+      <button class="btn-back" style="padding:5px 10px;font-size:11px;" onclick="goScreen('screen-myteam')">‹ Voltar</button>
+    </div>
+    <div class="tactic-field" id="tactic-field"></div>
+    <div class="pitch-right">
+      <div style="text-align:center;"><div style="font-size:11px;color:#93c5fd;">Força coletiva</div><div id="ui-team-strength" style="font-size:24px;font-weight:900;color:#ffd43b;">3131</div></div>
+      <button class="btn-action" style="width:100%;" onclick="autoPickBest()">Escolha automática</button>
+      <button class="btn-play" style="padding:8px 12px;font-size:12px;width:100%;" onclick="startMatch('Amistoso')">JOGAR AGORA</button>
+    </div>
+  </div>
+</div>
+
+<!-- LISTA DE JOGADORES -->
+<div id="screen-players" class="screen">
+  <div class="topbar"><strong>Meus Jogadores</strong><button class="btn-home" onclick="goScreen('screen-lobby')">🏠</button></div>
+  <div class="content-area"><div class="cards-row" id="owned-players-row"></div></div>
+  <div class="bottom-bar"><button class="btn-back" onclick="goScreen('screen-myteam')">‹ Voltar</button></div>
+</div>
+
+<!-- CONTRATOS -->
+<div id="screen-contracts" class="screen">
+  <div class="topbar">
+    <div class="currency-group">
+      <div class="coin-pill"><div class="coin-icon">C</div><span class="sync-coins">850</span></div>
+      <div class="gp-pill"><div class="gp-icon">G</div><span class="sync-gp">968.400</span></div>
+    </div>
+    <button class="btn-home" onclick="goScreen('screen-lobby')">🏠</button>
+  </div>
+  <div class="content-area" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+    <div class="mode-card-tall" style="min-width:auto;background:linear-gradient(160deg,#dc2626,#7f1d1d);" onclick="goScreen('screen-box-br')"><h3>Jogadores especiais</h3><p style="font-size:11px;">Box BRASILEIRÃO SÉRIE A</p></div>
+    <div class="mode-card-tall" style="min-width:auto;background:linear-gradient(160deg,#0284c7,#0f172a);" onclick="goScreen('screen-box-br')"><h3>Pacotes</h3><p style="font-size:11px;">Garanta craques 100+ GER!</p></div>
+    <div class="mode-card-tall" style="min-width:auto;background:linear-gradient(160deg,#eab308,#713f12);" onclick="goScreen('screen-kits')"><h3>Personalizáveis</h3><p style="font-size:11px;">Uniformes 2026 (300 moedas)</p></div>
+  </div>
+  <div class="bottom-bar"><button class="btn-back" onclick="goScreen('screen-lobby')">‹ Voltar</button></div>
+</div>
+
+<!-- BOX BRASILEIRÃO SÉRIE A -->
+<div id="screen-box-br" class="screen">
+  <div class="topbar"><strong>BOX: BRASILEIRÃO SÉRIE A</strong><div class="coin-pill"><div class="coin-icon">C</div><span class="sync-coins">850</span></div></div>
+  <div class="content-area"><div class="cards-row" id="box-br-row"></div></div>
+  <div class="bottom-bar"><button class="btn-back" onclick="goScreen('screen-contracts')">‹ Voltar</button></div>
+</div>
+
+<!-- PERSONALIZÁVEIS (UNIFORMES 300 MOEDAS) -->
+<div id="screen-kits" class="screen">
+  <div class="topbar"><strong>Uniformes New Football 2026</strong><div class="coin-pill"><div class="coin-icon">C</div><span class="sync-coins">850</span></div></div>
+  <div class="content-area" style="flex-direction:row;justify-content:center;align-items:center;gap:20px;">
+    <div class="pro-card" style="width:185px;height:230px;background:#0d47a1;">
+      <strong style="text-align:center;">UNIFORME AZUL / BRANCO</strong>
+      <div style="text-align:center;font-size:46px;">👕</div>
+      <div style="font-size:11px;text-align:center;">Camisa • Calção • Meião</div>
+      <button class="btn-sign" id="btn-kit-blue" onclick="buyOrEquipKit('blue')">COMPRAR (300 MOEDAS)</button>
+    </div>
+    <div class="pro-card" style="width:185px;height:230px;background:#e2e8f0;color:#0f172a;">
+      <strong style="text-align:center;">UNIFORME BRANCO / AZUL</strong>
+      <div style="text-align:center;font-size:46px;">🎽</div>
+      <div style="font-size:11px;text-align:center;">Camisa • Calção • Meião</div>
+      <button class="btn-sign" id="btn-kit-white" onclick="buyOrEquipKit('white')">COMPRAR (300 MOEDAS)</button>
+    </div>
+  </div>
+  <div class="bottom-bar"><button class="btn-back" onclick="goScreen('screen-contracts')">‹ Voltar</button></div>
+</div>
+
+<!-- MISSÕES -->
+<div id="screen-missions" class="screen">
+  <div class="topbar"><strong>Missões da Temporada</strong><div class="coin-pill"><div class="coin-icon">C</div><span class="sync-coins">850</span></div></div>
+  <div class="content-area" id="missions-list"></div>
+  <div class="bottom-bar"><button class="btn-back" onclick="goScreen('screen-lobby')">‹ Voltar</button></div>
+</div>
+
+<!-- EXTRAS (CONTA GOOGLE + GRÁFICOS/FPS) -->
+<div id="screen-extras" class="screen">
+  <div class="topbar"><strong>Extras e Conta Google</strong><button class="btn-home" onclick="goScreen('screen-lobby')">🏠</button></div>
+  <div class="content-area" style="max-width:560px;margin:0 auto;width:100%;">
+    <div style="background:rgba(255,255,255,0.06);padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);">
+      <h3 style="margin-bottom:8px;">Vincular Conta do Google</h3>
+      <p id="google-status" style="font-size:12px;color:#93c5fd;margin-bottom:10px;">Status: Não vinculado</p>
+      <button class="btn-play" style="background:#fff;color:#0f172a;border:none;font-size:13px;padding:8px 20px;" onclick="loginGoogle()">G Continuar com o Google</button>
+    </div>
+    <div style="background:rgba(255,255,255,0.06);padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);">
+      <h3 style="margin-bottom:8px;">Qualidade Gráfica e FPS</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-action" onclick="setFps(30)">30 FPS</button>
+        <button class="btn-action" onclick="setFps(60)">60 FPS (Padrão)</button>
+        <button class="btn-action" onclick="setFps(120)">120 FPS (Ultra)</button>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar"><button class="btn-back" onclick="goScreen('screen-lobby')">‹ Voltar</button></div>
+</div>
+
+<!-- TELA DA PARTIDA (PLACAR GLOBO + ANALÓGICO + BOTÕES CONTEXTUAIS) -->
+<div id="screen-match" class="screen">
+  <div class="globo-scoreboard">
+    <div class="gb-time" id="match-clock">00:00</div>
+    <div class="gb-team"><div class="gb-bar" style="background:#ffffff;"></div><span>VAS</span></div>
+    <div class="gb-score" id="match-score">0 x 0</div>
+    <div class="gb-team"><span>FLA</span><div class="gb-bar" style="background:#ef4444;"></div></div>
+  </div>
+  <button class="btn-exit-match" onclick="stopMatch()">Sair</button>
+  <canvas id="game-canvas"></canvas>
+  <div class="joystick-zone" id="joystick-zone"><div class="joystick-knob" id="joystick-knob"></div></div>
+  <div class="action-pad">
+    <button class="v-btn" id="btn-sprint">CORRER</button>
+    <button class="v-btn" id="btn-pass">PASSAR</button>
+    <button class="v-btn" id="btn-shoot">CHUTAR</button>
+  </div>
+</div>
